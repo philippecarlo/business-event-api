@@ -1,0 +1,28 @@
+{
+  "eventId": "transportroosens:9c3a1b2e-6f4d-4c7a-9f5b-3e2d1a7c8b11",
+  "eventType": "serviceUpdate",
+  "timestamp": "2026-04-20T14:45:00Z",
+  "issuer": "did:web:transportroosens.smartchain.be",
+  "recipient": "did:web:shipex.be",
+  "items": [
+    {
+      "serviceInstanceId": "transportroosens:svc:1e3d6a5e-8b49-4d61-b5f2-2e6b6f92d7d4",
+      "serviceDefinitionId": "oceanExportContainerTransport",
+      "serviceDefinitionVersion": "1.0",
+      "eventName": "completeLoading",
+      "serviceInstanceState": "LOADED",
+      "parameters": {
+        "equipment": {
+          "containerNumber": "MSCU1234567",
+          "sealNumbers": [ "1234567890" ]
+        },
+        "cargo": {
+          "grossCargoWeightKg": 28450
+        },
+        "loading": {
+          "actualDateTime": "2026-04-20T14:40:00Z"
+        }
+      }
+    }
+  ]
+}

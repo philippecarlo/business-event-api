@@ -1,0 +1,88 @@
+{
+  "eventId": "shipex:e08bb2f3-82f7-40d7-baf6-997348d32897",
+  "eventType": "serviceRequest",
+  "timestamp": "2026-04-20T08:00:00Z",
+  "issuer": "did:web:shipex.be",
+  "recipient": "did:web:transportroosens.smartchain.be",
+  "items": [
+    {
+      "serviceRequestId": "shipex:tr-123456-1",
+      "serviceDefinitionId": "oceanExportContainerTransport",
+      "serviceDefinitionVersion": "1.0",
+      "requestedFrom": "did:web:transportroosens.smartchain.be",
+      "requestedBy": "did:web:shipex.be",
+      "parameters": {
+        "parties": [
+          {
+            "role": "Shipper",
+            "name": "LUTOSA SA",
+            "references": [
+              "LUTOSA 123 - EBKG16306009"
+            ]
+          },
+          {
+            "role": "OceanCarrier",
+            "id": "scac:MSCU",
+            "name": "MSC MEDITERRANEAN SHIPPING COMPANY S.A.",
+            "references": [
+              "EBKG16306009"
+            ]
+          },
+          {
+            "role": "Consignee",
+            "name": "LUTOSA BRASIL",
+            "references": []
+          }
+        ],
+        "customerReference": "EX/462687 3",
+        "cargo": {
+          "generalDescription": "FROZEN POTATO PRODUCTS"
+        },
+        "equipment": {
+          "containerType": "40FTHCRF",
+          "reefer": true,
+          "smartReefer": false,
+          "reeferSettings": {
+            "temperatureCelsius": -21,
+            "ventilation": "CLOSED",
+            "drains": "CLOSED",
+            "airExchangeRate": 0,
+            "humidity": 0
+          }
+        },
+        "oceanVoyage": {
+          "vesselName": "...",
+          "portOfLoading": "BEANR",
+          "portOfDischarge": "BRSUA"
+        },
+        "loading": {
+          "facilityName": "LINEAGE RIJKEVORSEL",
+          "address": {
+            "streetAddress": "HOUTELWEG 1",
+            "postalCode": "B-2310",
+            "locality": "RIJKEVORSEL"
+          },
+          "plannedDateTime": "2026-04-20T14:00:00Z"
+        },
+        "emptyOut": {
+          "facilityName": "MEDREPAIR S11",
+          "address": {},
+          "reference": "EBKG16306009",
+          "plannedDateTime": "2026-04-20T06:00:00Z"
+        },
+        "fullIn": {
+          "facilityName": "DEURGANCK TERMINAL MPET",
+          "address": {},
+          "reference": "EBKG16306009",
+          "plannedDateTime": "2026-04-22T22:00:00Z"
+        },
+        "closingTimes": {
+          "documentClosingDateTime": "2026-04-21T16:00:00Z",
+          "vgmClosingDateTime": "2026-04-22T10:00:00Z",
+          "containerClosingDateTime": "2026-04-22T22:00:00Z",
+          "freeFullInFromDateTime": "2026-04-20T00:00:00Z"
+        }
+      }
+    }
+  ]
+}

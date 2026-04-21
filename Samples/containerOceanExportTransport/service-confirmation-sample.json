@@ -1,0 +1,19 @@
+{
+  "eventId": "transportroosens:2f7b7b0a-5a9e-4d8d-9c1b-6f6c43f3b7d1",
+  "eventType": "serviceConfirmation",
+  "timestamp": "2026-04-20T08:05:00Z",
+  "issuer": "did:web:transportroosens.smartchain.be",
+  "recipient": "did:web:shipex.be",
+  "items": [
+    {
+      "serviceDefinitionId": "oceanExportContainerTransport",
+      "serviceDefinitionVersion": "1.0",
+      "serviceInstanceId": "transportroosens:svc:1e3d6a5e-8b49-4d61-b5f2-2e6b6f92d7d4",
+      "basedOnServiceRequestId": "shipex:tr-123456-1",
+      "providedBy": "did:web:transportroosens.smartchain.be",
+      "providedTo": "did:web:shipex.be",
+      "serviceInstanceState": "REQUESTED",
+      "parameters": {}
+    }
+  ]
+}

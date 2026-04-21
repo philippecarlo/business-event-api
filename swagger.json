@@ -1,0 +1,1256 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Generic Service Event API",
+    "version": "1.1.0",
+    "description": "A generic event-driven API for exchanging business process events such as quotation requests, quotations, service requests, service confirmations, service updates, and service cancellations. The API supports generic event publication, polling for historic events, and webhook subscriptions with filter criteria."
+  },
+  "servers": [
+    {
+      "url": "https://api.example.com"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Events",
+      "description": "Publish and retrieve business process events"
+    },
+    {
+      "name": "Webhooks",
+      "description": "Register and manage webhook subscriptions for filtered event delivery"
+    }
+  ],
+  "security": [
+    {
+      "ApiKeyAuth": []
+    },
+    {
+      "BearerAuth": []
+    }
+  ],
+  "paths": {
+    "/events": {
+      "post": {
+        "tags": [
+          "Events"
+        ],
+        "summary": "Submit a business process event",
+        "description": "Accepts a generic event envelope. The eventType determines the schema of the items array.",
+        "operationId": "submitEvent",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EventEnvelope"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Event accepted for processing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventAcceptedResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid event payload",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Events"
+        ],
+        "summary": "Retrieve historic events",
+        "description": "Returns historic events for polling. Results can be filtered using standard event and service lifecycle criteria.",
+        "operationId": "listEvents",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Limit"
+          },
+          {
+            "$ref": "#/components/parameters/Offset"
+          },
+          {
+            "$ref": "#/components/parameters/PublishedSince"
+          },
+          {
+            "$ref": "#/components/parameters/ServiceDefinitionId"
+          },
+          {
+            "$ref": "#/components/parameters/ServiceInstanceId"
+          },
+          {
+            "$ref": "#/components/parameters/ServiceInstanceState"
+          },
+          {
+            "$ref": "#/components/parameters/EventName"
+          },
+          {
+            "$ref": "#/components/parameters/EventType"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of historic events",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventListResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameters",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/events/{eventId}": {
+      "get": {
+        "tags": [
+          "Events"
+        ],
+        "summary": "Retrieve a single event by ID",
+        "operationId": "getEventById",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/EventIdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Event found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Event not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/webhooks": {
+      "post": {
+        "tags": [
+          "Webhooks"
+        ],
+        "summary": "Register a webhook subscription",
+        "description": "Registers a webhook endpoint that will receive matching events using the same filter model as the historic events polling endpoint.",
+        "operationId": "createWebhook",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebhookRegistrationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Webhook registered",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookRegistration"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid webhook registration payload",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Webhooks"
+        ],
+        "summary": "List webhook subscriptions",
+        "operationId": "listWebhooks",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Limit"
+          },
+          {
+            "$ref": "#/components/parameters/Offset"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of webhook subscriptions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookListResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/webhooks/{webhookId}": {
+      "get": {
+        "tags": [
+          "Webhooks"
+        ],
+        "summary": "Retrieve a webhook subscription",
+        "operationId": "getWebhook",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/WebhookIdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Webhook subscription found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookRegistration"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Webhook not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Webhooks"
+        ],
+        "summary": "Delete a webhook subscription",
+        "operationId": "deleteWebhook",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/WebhookIdPath"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Webhook deleted"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Webhook not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "ApiKeyAuth": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key",
+        "description": "API key authentication using the X-API-Key header."
+      },
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Bearer token authentication."
+      }
+    },
+    "parameters": {
+      "Limit": {
+        "name": "limit",
+        "in": "query",
+        "required": false,
+        "description": "Maximum number of results to return.",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000,
+          "default": 100
+        }
+      },
+      "Offset": {
+        "name": "offset",
+        "in": "query",
+        "required": false,
+        "description": "Offset for pagination.",
+        "schema": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 0
+        }
+      },
+      "PublishedSince": {
+        "name": "publishedSince",
+        "in": "query",
+        "required": false,
+        "description": "Only return events published at or after this timestamp.",
+        "schema": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "ServiceDefinitionId": {
+        "name": "serviceDefinitionId",
+        "in": "query",
+        "required": false,
+        "description": "Filter by service definition identifier.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "ServiceInstanceId": {
+        "name": "serviceInstanceId",
+        "in": "query",
+        "required": false,
+        "description": "Filter by service instance identifier.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "ServiceInstanceState": {
+        "name": "serviceInstanceState",
+        "in": "query",
+        "required": false,
+        "description": "Filter by resulting service instance state.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "EventName": {
+        "name": "eventName",
+        "in": "query",
+        "required": false,
+        "description": "Filter by event name, typically relevant for serviceUpdate events.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "EventType": {
+        "name": "eventType",
+        "in": "query",
+        "required": false,
+        "description": "Filter by event type.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "quotationRequest",
+            "quotation",
+            "serviceRequest",
+            "serviceConfirmation",
+            "serviceUpdate",
+            "serviceCancellation"
+          ]
+        }
+      },
+      "EventIdPath": {
+        "name": "eventId",
+        "in": "path",
+        "required": true,
+        "description": "Event identifier.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "WebhookIdPath": {
+        "name": "webhookId",
+        "in": "path",
+        "required": true,
+        "description": "Webhook subscription identifier.",
+        "schema": {
+          "type": "string"
+        }
+      }
+    },
+    "schemas": {
+      "EventEnvelope": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/QuotationRequestEvent"
+          },
+          {
+            "$ref": "#/components/schemas/QuotationEvent"
+          },
+          {
+            "$ref": "#/components/schemas/ServiceRequestEvent"
+          },
+          {
+            "$ref": "#/components/schemas/ServiceConfirmationEvent"
+          },
+          {
+            "$ref": "#/components/schemas/ServiceUpdateEvent"
+          },
+          {
+            "$ref": "#/components/schemas/ServiceCancellationEvent"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "eventType",
+          "mapping": {
+            "quotationRequest": "#/components/schemas/QuotationRequestEvent",
+            "quotation": "#/components/schemas/QuotationEvent",
+            "serviceRequest": "#/components/schemas/ServiceRequestEvent",
+            "serviceConfirmation": "#/components/schemas/ServiceConfirmationEvent",
+            "serviceUpdate": "#/components/schemas/ServiceUpdateEvent",
+            "serviceCancellation": "#/components/schemas/ServiceCancellationEvent"
+          }
+        }
+      },
+      "BaseEventEnvelope": {
+        "type": "object",
+        "required": [
+          "eventId",
+          "eventType",
+          "timestamp",
+          "issuer",
+          "recipient",
+          "items"
+        ],
+        "properties": {
+          "eventId": {
+            "type": "string",
+            "description": "Globally unique event identifier."
+          },
+          "eventType": {
+            "type": "string",
+            "enum": [
+              "quotationRequest",
+              "quotation",
+              "serviceRequest",
+              "serviceConfirmation",
+              "serviceUpdate",
+              "serviceCancellation"
+            ]
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Publication timestamp of the event."
+          },
+          "issuer": {
+            "$ref": "#/components/schemas/Did"
+          },
+          "recipient": {
+            "$ref": "#/components/schemas/Did"
+          }
+        },
+        "additionalProperties": false
+      },
+      "QuotationRequestEvent": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/BaseEventEnvelope"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "eventType": {
+                "const": "quotationRequest"
+              },
+              "items": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "#/components/schemas/QuotationRequestItem"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "QuotationEvent": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/BaseEventEnvelope"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "eventType": {
+                "const": "quotation"
+              },
+              "items": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "#/components/schemas/QuotationItem"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "ServiceRequestEvent": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/BaseEventEnvelope"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "eventType": {
+                "const": "serviceRequest"
+              },
+              "items": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "#/components/schemas/ServiceRequestItem"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "ServiceConfirmationEvent": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/BaseEventEnvelope"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "eventType": {
+                "const": "serviceConfirmation"
+              },
+              "items": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "#/components/schemas/ServiceConfirmationItem"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "ServiceUpdateEvent": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/BaseEventEnvelope"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "eventType": {
+                "const": "serviceUpdate"
+              },
+              "items": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "#/components/schemas/ServiceUpdateItem"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "ServiceCancellationEvent": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/BaseEventEnvelope"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "eventType": {
+                "const": "serviceCancellation"
+              },
+              "items": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "#/components/schemas/ServiceCancellationItem"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "QuotationRequestItem": {
+        "type": "object",
+        "required": [
+          "quotationRequestId",
+          "serviceDefinitionId",
+          "serviceDefinitionVersion",
+          "requestedBy",
+          "requestedFrom",
+          "parameters"
+        ],
+        "properties": {
+          "quotationRequestId": {
+            "type": "string"
+          },
+          "serviceDefinitionId": {
+            "type": "string"
+          },
+          "serviceDefinitionVersion": {
+            "type": "string"
+          },
+          "requestedBy": {
+            "$ref": "#/components/schemas/Did"
+          },
+          "requestedFrom": {
+            "$ref": "#/components/schemas/Did"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/FlexibleParameters"
+          },
+          "payload": {
+            "$ref": "#/components/schemas/PayloadArray"
+          }
+        },
+        "additionalProperties": false
+      },
+      "QuotationItem": {
+        "type": "object",
+        "required": [
+          "quotationId",
+          "basedOnQuotationRequestId",
+          "serviceDefinitionId",
+          "serviceDefinitionVersion",
+          "providedBy",
+          "providedTo",
+          "quotationStatus",
+          "parameters"
+        ],
+        "properties": {
+          "quotationId": {
+            "type": "string"
+          },
+          "basedOnQuotationRequestId": {
+            "type": "string"
+          },
+          "serviceDefinitionId": {
+            "type": "string"
+          },
+          "serviceDefinitionVersion": {
+            "type": "string"
+          },
+          "providedBy": {
+            "$ref": "#/components/schemas/Did"
+          },
+          "providedTo": {
+            "$ref": "#/components/schemas/Did"
+          },
+          "quotationStatus": {
+            "type": "string",
+            "enum": [
+              "proposed",
+              "accepted",
+              "rejected",
+              "expired",
+              "withdrawn"
+            ]
+          },
+          "validUntil": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "price": {
+            "$ref": "#/components/schemas/Price"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/FlexibleParameters"
+          },
+          "payload": {
+            "$ref": "#/components/schemas/PayloadArray"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ServiceRequestItem": {
+        "type": "object",
+        "required": [
+          "serviceRequestId",
+          "serviceDefinitionId",
+          "serviceDefinitionVersion",
+          "requestedBy",
+          "requestedFrom",
+          "parameters"
+        ],
+        "properties": {
+          "serviceRequestId": {
+            "type": "string"
+          },
+          "serviceDefinitionId": {
+            "type": "string"
+          },
+          "serviceDefinitionVersion": {
+            "type": "string"
+          },
+          "requestedBy": {
+            "$ref": "#/components/schemas/Did"
+          },
+          "requestedFrom": {
+            "$ref": "#/components/schemas/Did"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/FlexibleParameters"
+          },
+          "payload": {
+            "$ref": "#/components/schemas/PayloadArray"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ServiceConfirmationItem": {
+        "type": "object",
+        "required": [
+          "serviceDefinitionId",
+          "serviceDefinitionVersion",
+          "serviceInstanceId",
+          "basedOnServiceRequestId",
+          "providedBy",
+          "providedTo",
+          "serviceInstanceState",
+          "parameters"
+        ],
+        "properties": {
+          "serviceDefinitionId": {
+            "type": "string"
+          },
+          "serviceDefinitionVersion": {
+            "type": "string"
+          },
+          "serviceInstanceId": {
+            "type": "string"
+          },
+          "basedOnServiceRequestId": {
+            "type": "string"
+          },
+          "providedBy": {
+            "$ref": "#/components/schemas/Did"
+          },
+          "providedTo": {
+            "$ref": "#/components/schemas/Did"
+          },
+          "serviceInstanceState": {
+            "type": "string"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/FlexibleParameters"
+          },
+          "payload": {
+            "$ref": "#/components/schemas/PayloadArray"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ServiceUpdateItem": {
+        "type": "object",
+        "required": [
+          "serviceInstanceId",
+          "serviceDefinitionId",
+          "serviceDefinitionVersion",
+          "eventName",
+          "serviceInstanceState",
+          "parameters"
+        ],
+        "properties": {
+          "serviceInstanceId": {
+            "type": "string"
+          },
+          "serviceDefinitionId": {
+            "type": "string"
+          },
+          "serviceDefinitionVersion": {
+            "type": "string"
+          },
+          "eventName": {
+            "type": "string"
+          },
+          "serviceInstanceState": {
+            "type": "string"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/FlexibleParameters"
+          },
+          "payload": {
+            "$ref": "#/components/schemas/PayloadArray"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ServiceCancellationItem": {
+        "type": "object",
+        "required": [
+          "serviceInstanceId",
+          "serviceDefinitionId",
+          "serviceDefinitionVersion",
+          "cancelledBy",
+          "cancellationReason",
+          "serviceInstanceState",
+          "parameters"
+        ],
+        "properties": {
+          "serviceInstanceId": {
+            "type": "string"
+          },
+          "serviceDefinitionId": {
+            "type": "string"
+          },
+          "serviceDefinitionVersion": {
+            "type": "string"
+          },
+          "cancelledBy": {
+            "$ref": "#/components/schemas/Did"
+          },
+          "cancellationReason": {
+            "type": "string"
+          },
+          "serviceInstanceState": {
+            "type": "string",
+            "enum": [
+              "CANCELLED"
+            ]
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/FlexibleParameters"
+          },
+          "payload": {
+            "$ref": "#/components/schemas/PayloadArray"
+          }
+        },
+        "additionalProperties": false
+      },
+      "EventQueryFilter": {
+        "type": "object",
+        "properties": {
+          "publishedSince": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "serviceDefinitionId": {
+            "type": "string"
+          },
+          "serviceInstanceId": {
+            "type": "string"
+          },
+          "serviceInstanceState": {
+            "type": "string"
+          },
+          "eventName": {
+            "type": "string"
+          },
+          "eventType": {
+            "type": "string",
+            "enum": [
+              "quotationRequest",
+              "quotation",
+              "serviceRequest",
+              "serviceConfirmation",
+              "serviceUpdate",
+              "serviceCancellation"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "WebhookRegistrationRequest": {
+        "type": "object",
+        "required": [
+          "targetUrl"
+        ],
+        "properties": {
+          "targetUrl": {
+            "type": "string",
+            "format": "uri",
+            "description": "The HTTPS endpoint that will receive matching events."
+          },
+          "description": {
+            "type": "string"
+          },
+          "secret": {
+            "type": "string",
+            "description": "Optional secret used to sign webhook deliveries."
+          },
+          "active": {
+            "type": "boolean",
+            "default": true
+          },
+          "filter": {
+            "$ref": "#/components/schemas/EventQueryFilter"
+          }
+        },
+        "additionalProperties": false
+      },
+      "WebhookRegistration": {
+        "type": "object",
+        "required": [
+          "webhookId",
+          "targetUrl",
+          "active",
+          "filter",
+          "createdAt"
+        ],
+        "properties": {
+          "webhookId": {
+            "type": "string"
+          },
+          "targetUrl": {
+            "type": "string",
+            "format": "uri"
+          },
+          "description": {
+            "type": "string"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "filter": {
+            "$ref": "#/components/schemas/EventQueryFilter"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false
+      },
+      "WebhookListResponse": {
+        "type": "object",
+        "required": [
+          "items",
+          "limit",
+          "offset",
+          "count"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WebhookRegistration"
+            }
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "offset": {
+            "type": "integer"
+          },
+          "count": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false
+      },
+      "EventListResponse": {
+        "type": "object",
+        "required": [
+          "items",
+          "limit",
+          "offset",
+          "count"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EventEnvelope"
+            }
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "offset": {
+            "type": "integer"
+          },
+          "count": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false
+      },
+      "FlexibleParameters": {
+        "type": "object",
+        "description": "Extensible semantic and business parameters. Can later be enriched using JSON-LD contexts and RDF vocabularies.",
+        "additionalProperties": true
+      },
+      "PayloadArray": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/PayloadItem"
+        }
+      },
+      "PayloadItem": {
+        "type": "object",
+        "required": [
+          "mimeType",
+          "data"
+        ],
+        "properties": {
+          "mimeType": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "encoding": {
+            "type": "string",
+            "enum": [
+              "base64",
+              "plain"
+            ]
+          },
+          "data": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Price": {
+        "type": "object",
+        "required": [
+          "amount",
+          "currency"
+        ],
+        "properties": {
+          "amount": {
+            "type": "number"
+          },
+          "currency": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 3
+          }
+        },
+        "additionalProperties": false
+      },
+      "Did": {
+        "type": "string",
+        "description": "Decentralized Identifier.",
+        "pattern": "^did:[a-z0-9]+:.+$"
+      },
+      "EventAcceptedResponse": {
+        "type": "object",
+        "required": [
+          "status",
+          "eventId"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "accepted"
+            ]
+          },
+          "eventId": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": [
+          "status",
+          "message"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "error"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "details": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  }
+}
